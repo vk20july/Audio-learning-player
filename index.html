@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SoundSteps — Accessible Learning</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#fff; --ink:#172033; --muted:#5f6b7a;
+  --primary:#3157d5; --primary-dark:#213ea0; --focus:#ff8a00;
+  --border:#dbe1ea; --soft:#eef2ff; --green:#147a45;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.skip{position:absolute;left:12px;top:-60px;background:#111;color:#fff;padding:10px 14px;border-radius:8px;z-index:20}
+.skip:focus{top:12px}
+header{background:#18254a;color:white;padding:22px 20px}
+.header-inner{max-width:1080px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:48px;height:48px;border-radius:14px;background:#ffd447;color:#172033;display:grid;place-items:center;font-weight:900;font-size:24px}
+h1{font-size:1.55rem;margin:0}.tagline{margin:2px 0 0;color:#d7def2}
+.mode{padding:8px 12px;border:1px solid #6171a3;border-radius:999px;font-weight:700;background:#253565}
+main{max-width:1080px;margin:25px auto;padding:0 20px;display:grid;grid-template-columns:1fr 330px;gap:22px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;box-shadow:0 10px 35px rgba(28,42,70,.08)}
+.player{padding:28px}
+.eyebrow{color:var(--primary);font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem}
+h2{margin:5px 0;font-size:clamp(1.5rem,3vw,2.2rem)}
+.description{color:var(--muted);margin:0}
+.now-playing{padding-bottom:20px;border-bottom:1px solid var(--border)}
+.progress-area{margin:25px 0 20px}
+input[type=range]{width:100%;accent-color:var(--primary);min-height:30px}
+.times{display:flex;justify-content:space-between;color:var(--muted);font-variant-numeric:tabular-nums}
+.controls{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:12px}
+.btn{min-height:72px;border-radius:15px;border:2px solid var(--border);background:#fff;color:var(--ink);font-weight:800}
+.btn:hover{background:#f0f3f9}
+.btn.main{background:var(--primary);color:white;border-color:var(--primary)}
+.btn.main:hover{background:var(--primary-dark)}
+.symbol{font-size:1.5rem;display:block;margin-bottom:3px}
+.navigation{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.sound{margin-top:15px;background:#f7f9fc;border:1px solid var(--border);border-radius:15px;padding:15px}
+.sound-top{display:flex;justify-content:space-between;font-weight:800}
+.instructions{margin-top:18px;padding:16px;border-radius:15px;background:var(--soft)}
+.instructions h3{margin:0 0 8px;font-size:1rem}
+.shortcuts{display:flex;flex-wrap:wrap;gap:8px}
+kbd{background:#fff;border:1px solid #b9c3d4;border-bottom-width:3px;border-radius:6px;padding:3px 8px;font-weight:800}
+.side{padding:22px}
+.side h2{font-size:1.2rem;margin-top:0}
+.lesson{width:100%;text-align:left;border:2px solid var(--border);background:white;border-radius:14px;padding:13px;margin-bottom:9px;color:var(--ink)}
+.lesson:hover{background:#f6f8ff}
+.lesson.current{border-color:var(--primary);background:#eef2ff}
+.lesson strong{display:block}.lesson small{color:var(--muted)}
+.number{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#e9edf5;margin-right:7px;font-weight:900}
+.current .number{background:var(--primary);color:white}
+.feedback{margin-top:18px;padding:15px;border-radius:14px;background:#f1f8f4;border-left:5px solid var(--green)}
+.feedback strong{display:block;margin-bottom:4px}
+footer{max-width:1080px;margin:auto;padding:0 20px 30px;color:var(--muted);font-size:.9rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:820px){main{grid-template-columns:1fr}.mode{display:none}}
+@media(max-width:520px){.controls{grid-template-columns:1fr}.navigation{grid-template-columns:1fr}.player{padding:20px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Jump straight to the audio controls</a>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">♪</div>
+      <div>
+        <h1>SoundSteps</h1>
+        <p class="tagline">Learning through listening and simple controls</p>
+      </div>
+    </div>
+    <div class="mode">Easy-access mode</div>
+  </div>
+</header>
+
+<main id="content">
+<section class="card player" aria-label="Accessible audio lesson">
+  <div class="now-playing">
+    <div class="eyebrow">You are listening to</div>
+    <h2 id="title">Understanding Fractions</h2>
+    <p class="description" id="description">Discover how a whole can be divided into equal parts.</p>
+  </div>
+
+  <div class="progress-area">
+    <label class="sr-only" for="progress">How much of the lesson has played</label>
+    <input id="progress" type="range" min="0" max="100" value="0" step=".1" aria-valuetext="0 percent complete">
+    <div class="times" aria-hidden="true">
+      <span id="current">0:00</span><span id="duration">0:00</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="rewind"><span class="symbol" aria-hidden="true">↶</span>Go back 10 seconds</button>
+    <button class="btn main" id="play" aria-pressed="false"><span class="symbol" id="playSymbol" aria-hidden="true">▶</span><span id="playLabel">Start lesson</span></button>
+    <button class="btn" id="forward"><span class="symbol" aria-hidden="true">↷</span>Move ahead 10 seconds</button>
+  </div>
+
+  <div class="navigation">
+    <button class="btn" id="previous"><span class="symbol" aria-hidden="true">←</span>Earlier lesson</button>
+    <button class="btn" id="next"><span class="symbol" aria-hidden="true">→</span>Following lesson</button>
+  </div>
+
+  <div class="sound">
+    <div class="sound-top"><label for="volume">Sound level</label><span id="volumeText">80%</span></div>
+    <input id="volume" type="range" min="0" max="100" value="80" aria-valuetext="80 percent">
+  </div>
+
+  <div class="instructions">
+    <h3>You can control everything from the keyboard</h3>
+    <div class="shortcuts">
+      <span><kbd>Space</kbd> Start / stop</span>
+      <span><kbd>←</kbd> Rewind</span>
+      <span><kbd>→</kbd> Skip ahead</span>
+      <span><kbd>↑</kbd>/<kbd>↓</kbd> Sound</span>
+      <span><kbd>N</kbd> Following lesson</span>
+      <span><kbd>P</kbd> Earlier lesson</span>
+    </div>
+  </div>
+</section>
+
+<aside class="card side" aria-label="Available lessons">
+  <h2>Learning library</h2>
+  <p class="description">Pick a topic to hear it aloud.</p>
+  <div id="lessons"></div>
+  <div class="feedback" id="feedback" aria-live="polite">
+    <strong>Player message</strong>
+    Select a topic or press Space to begin.
+  </div>
+</aside>
+</main>
+
+<footer>Built for children who benefit from audio-first, keyboard-friendly and high-contrast learning experiences.</footer>
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+const lessons=[
+ {title:"Understanding Fractions",desc:"Discover how a whole can be divided into equal parts.",src:"https://cdn.pixabay.com/audio/2022/03/15/audio_4f2d4f9d35.mp3"},
+ {title:"A Trip Through the Water Cycle",desc:"Follow water as it moves between the sky, land and oceans.",src:"https://cdn.pixabay.com/audio/2022/10/25/audio_9468b1c2a5.mp3"},
+ {title:"Exploring Our Solar System",desc:"Take a listening tour of the planets around the Sun.",src:"https://cdn.pixabay.com/audio/2022/03/10/audio_8c2c7c1c93.mp3"}
+];
+
+const audio=document.getElementById("audio"), title=document.getElementById("title"),
+description=document.getElementById("description"), progress=document.getElementById("progress"),
+current=document.getElementById("current"), duration=document.getElementById("duration"),
+play=document.getElementById("play"), playLabel=document.getElementById("playLabel"),
+playSymbol=document.getElementById("playSymbol"), volume=document.getElementById("volume"),
+volumeText=document.getElementById("volumeText"), feedback=document.getElementById("feedback"),
+lessonsBox=document.getElementById("lessons");
+let index=0; audio.volume=.8;
+
+function time(v){if(!Number.isFinite(v))return"0:00";return Math.floor(v/60)+":"+String(Math.floor(v%60)).padStart(2,"0")}
+function announce(text){
+ feedback.innerHTML="<strong>Player message</strong>"+text;
+ if("speechSynthesis"in window){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.rate=.95;u.volume=audio.volume;speechSynthesis.speak(u)}
+}
+function drawLessons(){
+ lessonsBox.innerHTML="";
+ lessons.forEach((l,i)=>{
+  const b=document.createElement("button");b.className="lesson"+(i===index?" current":"");b.type="button";
+  b.setAttribute("aria-current",i===index?"true":"false");
+  b.innerHTML='<span class="number">'+(i+1)+'</span><strong>'+l.title+'</strong><small>'+l.desc+'</small>';
+  b.onclick=()=>choose(i,true);lessonsBox.appendChild(b);
+ });
+}
+function choose(i,tell=false){
+ index=(i+lessons.length)%lessons.length;const l=lessons[index];
+ audio.pause();audio.src=l.src;audio.currentTime=0;
+ title.textContent=l.title;description.textContent=l.desc;
+ progress.value=0;current.textContent="0:00";duration.textContent="0:00";
+ setPlaying(false);drawLessons();if(tell)announce("Now selected: "+l.title+". "+l.desc);
+}
+function setPlaying(on){
+ playLabel.textContent=on?"Pause lesson":"Start lesson";
+ playSymbol.textContent=on?"❚❚":"▶";
+ play.setAttribute("aria-pressed",String(on));
+}
+async function toggle(){
+ if(audio.paused){try{await audio.play();setPlaying(true);announce("Playing "+lessons[index].title)}catch(e){announce("The audio could not be loaded. Please check your connection or use your own audio file.")}}
+ else{audio.pause();setPlaying(false);announce("Lesson paused")}
+}
+function seek(amount){
+ audio.currentTime=Math.max(0,Math.min(audio.duration||Infinity,audio.currentTime+amount));
+ announce((amount<0?"Moved back ":"Moved ahead ")+Math.abs(amount)+" seconds. Position "+time(audio.currentTime)+".");
+}
+document.getElementById("play").onclick=toggle;
+document.getElementById("rewind").onclick=()=>seek(-10);
+document.getElementById("forward").onclick=()=>seek(10);
+document.getElementById("previous").onclick=()=>choose(index-1,true);
+document.getElementById("next").onclick=()=>choose(index+1,true);
+
+progress.oninput=()=>{if(Number.isFinite(audio.duration))audio.currentTime=audio.duration*progress.value/100};
+progress.onchange=()=>announce("Playback moved to "+Math.round(progress.value)+" percent.");
+volume.oninput=()=>{audio.volume=volume.value/100;volumeText.textContent=volume.value+"%";volume.setAttribute("aria-valuetext",volume.value+" percent")};
+volume.onchange=()=>announce("Sound level is "+volume.value+" percent.");
+
+audio.onloadedmetadata=()=>duration.textContent=time(audio.duration);
+audio.ontimeupdate=()=>{
+ let p=audio.duration?(audio.currentTime/audio.duration)*100:0;
+ progress.value=p;progress.setAttribute("aria-valuetext",Math.round(p)+" percent complete");
+ current.textContent=time(audio.currentTime);
+};
+audio.onplay=()=>setPlaying(true);
+audio.onpause=()=>setPlaying(false);
+audio.onended=()=>{setPlaying(false);announce("You reached the end of "+lessons[index].title+". Press N to continue.")};
+
+document.addEventListener("keydown",e=>{
+ if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName))return;
+ if(e.code==="Space"){e.preventDefault();toggle()}
+ else if(e.key==="ArrowLeft"){e.preventDefault();seek(-10)}
+ else if(e.key==="ArrowRight"){e.preventDefault();seek(10)}
+ else if(e.key==="ArrowUp"){e.preventDefault();volume.value=Math.min(100,+volume.value+10);volume.dispatchEvent(new Event("input"));announce("Sound level "+volume.value+" percent.")}
+ else if(e.key==="ArrowDown"){e.preventDefault();volume.value=Math.max(0,+volume.value-10);volume.dispatchEvent(new Event("input"));announce("Sound level "+volume.value+" percent.")}
+ else if(e.key.toLowerCase()==="n")choose(index+1,true);
+ else if(e.key.toLowerCase()==="p")choose(index-1,true);
+});
+choose(0);
+</script>
+</body>
+</html>
